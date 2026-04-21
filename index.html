@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Tree of My Impressions</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(160deg, #e8f5e9 0%, #fff9c4 30%, #f3e5f5 60%, #e3f2fd 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .header h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #2e7d32, #66bb6a, #8d6e63);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: none;
+            letter-spacing: 1px;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            color: #757575;
+            margin-top: 6px;
+            font-weight: 600;
+        }
+
+        .main-container {
+            display: flex;
+            gap: 40px;
+            align-items: flex-start;
+            justify-content: center;
+            flex-wrap: wrap;
+            width: 100%;
+            max-width: 1200px;
+            margin-top: 10px;
+        }
+
+        /* ===== TREE AREA ===== */
+        .tree-area {
+            position: relative;
+            width: 560px;
+            height: 720px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .crown-container {
+            position: relative;
+            width: 520px;
+            height: 520px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 40% 35%, #a5d6a7, #66bb6a 30%, #43a047 55%, #2e7d32 75%, #1b5e20 100%);
+            box-shadow:
+                inset -20px -20px 40px rgba(0,0,0,0.12),
+                inset 10px 10px 30px rgba(255,255,255,0.1),
+                0 15px 40px rgba(46, 125, 50, 0.25);
+            z-index: 2;
+            overflow: hidden;
+        }
+
+        /* Crown texture circles */
+        .crown-container::before {
+            content: '';
+            position: absolute;
+            width: 180px;
+            height: 180px;
+            background: radial-gradient(circle, rgba(129,199,132,0.6), transparent);
+            top: 60px;
+            left: 80px;
+            border-radius: 50%;
+        }
+
+        .crown-container::after {
+            content: '';
+            position: absolute;
+            width: 140px;
+            height: 140px;
+            background: radial-gradient(circle, rgba(200,230,201,0.4), transparent);
+            bottom: 120px;
+            right: 60px;
+            border-radius: 50%;
+        }
+
+        .crown-texture {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(165,214,167,0.5), transparent);
+        }
+
+        .crown-texture:nth-child(1) { width: 200px; height: 200px; top: 20px; right: 50px; }
+        .crown-texture:nth-child(2) { width: 150px; height: 150px; bottom: 80px; left: 40px; }
+        .crown-texture:nth-child(3) { width: 120px; height: 120px; top: 50%; left: 50%; transform: translate(-50%,-50%); background: radial-gradient(circle, rgba(255,255,255,0.15), transparent); }
+
+        .trunk {
+            width: 70px;
+            height: 200px;
+            background: linear-gradient(180deg, #5d4037 0%, #4e342e 30%, #3e2723 70%, #2c1a0e 100%);
+            border-radius: 0 0 12px 12px;
+            position: relative;
+            z-index: 1;
+            margin-top: -30px;
+            box-shadow:
+                inset -8px 0 15px rgba(0,0,0,0.3),
+                inset 5px 0 10px rgba(255,255,255,0.05),
+                0 8px 20px rgba(62, 39, 35, 0.4);
+        }
+
+        .trunk::before {
+            content: '';
+            position: absolute;
+            top: 10px;
+            left: 8px;
+            width: 3px;
+            height: 40px;
+            background: rgba(0,0,0,0.15);
+            border-radius: 2px;
+            box-shadow:
+                25px 60px 0 2px rgba(0,0,0,0.1),
+                15px 100px 0 1px rgba(0,0,0,0.08),
+                35px 140px 0 3px rgba(0,0,0,0.12);
+        }
+
+        .ground {
+            width: 200px;
+            height: 20px;
+            background: linear-gradient(180deg, #8d6e63, #6d4c41);
+            border-radius: 50%;
+            margin-top: -5px;
+            z-index: 1;
+            box-shadow: 0 4px 15px rgba(109, 76, 65, 0.4);
+        }
+
+        /* ===== PLACED ELEMENTS ===== */
+        .placed-element {
+            position: absolute;
+            font-size: 3.4rem;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            z-index: 10;
+            filter: drop-shadow(0 3px 6px rgba(0,0,0,0.2));
+            animation: popIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            user-select: none;
+            line-height: 1;
+        }
+
+        .placed-element:hover {
+            transform: scale(1.25) rotate(10deg);
+        }
+
+        @keyframes popIn {
+            0% {
+                opacity: 0;
+                transform: scale(0) rotate(-180deg);
+            }
+            60% {
+                opacity: 1;
+                transform: scale(1.2) rotate(10deg);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) rotate(0deg);
+            }
+        }
+
+        @keyframes popOut {
+            0% {
+                opacity: 1;
+                transform: scale(1) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(0) rotate(180deg);
+            }
+        }
+
+        .placed-element.removing {
+            animation: popOut 0.4s ease forwards;
+            pointer-events: none;
+        }
+
+        /* ===== CONTROL PANEL ===== */
+        .control-panel {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow:
+                0 8px 32px rgba(0,0,0,0.08),
+                0 2px 8px rgba(0,0,0,0.04);
+            min-width: 380px;
+            max-width: 420px;
+            border: 1px solid rgba(255,255,255,0.6);
+        }
+
+        .control-panel h2 {
+            font-size: 1.6rem;
+            color: #37474f;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 18px 24px;
+            border: none;
+            border-radius: 16px;
+            font-family: 'Nunito', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            cursor: pointer;
+            background: #ffffff;
+            color: #37474f;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+            border-left: 7px solid transparent;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .action-btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(255,255,255,0.4), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .action-btn:hover::after {
+            opacity: 1;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+        }
+
+        .action-btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-leaf {
+            border-left-color: #66bb6a;
+        }
+        .btn-leaf:hover {
+            background: linear-gradient(135deg, #e8f5e9, #ffffff);
+            border-left-color: #43a047;
+        }
+
+        .btn-flower {
+            border-left-color: #f48fb1;
+        }
+        .btn-flower:hover {
+            background: linear-gradient(135deg, #fce4ec, #ffffff);
+            border-left-color: #ec407a;
+        }
+
+        .btn-apple {
+            border-left-color: #ffb74d;
+        }
+        .btn-apple:hover {
+            background: linear-gradient(135deg, #fff3e0, #ffffff);
+            border-left-color: #fb8c00;
+        }
+
+        .btn-icon {
+            font-size: 2rem;
+            flex-shrink: 0;
+        }
+
+        .btn-text {
+            flex: 1;
+            line-height: 1.2;
+        }
+
+        /* ===== STATISTICS ===== */
+        .statistics {
+            margin-top: 24px;
+            padding-top: 20px;
+            border-top: 2px dashed #e0e0e0;
+        }
+
+        .statistics h3 {
+            font-size: 1.3rem;
+            color: #546e7a;
+            margin-bottom: 14px;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-around;
+            gap: 10px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 10px 16px;
+            background: rgba(255,255,255,0.7);
+            border-radius: 14px;
+            min-width: 90px;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-item.bump {
+            animation: bumpStat 0.4s ease;
+        }
+
+        @keyframes bumpStat {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+
+        .stat-icon {
+            font-size: 1.8rem;
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .stat-number {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #37474f;
+            display: block;
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: #90a4ae;
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        /* ===== CONFIRM MODAL ===== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.35);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-box {
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 30px 36px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.2);
+            text-align: center;
+            max-width: 360px;
+            animation: modalIn 0.3s ease;
+        }
+
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.8) translateY(20px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .modal-box p {
+            font-size: 1.3rem;
+            color: #455a64;
+            margin-bottom: 22px;
+            font-weight: 600;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+        }
+
+        .modal-btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Nunito', sans-serif;
+            font-size: 1.15rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .modal-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-cancel {
+            background: #e0e0e0;
+            color: #616161;
+        }
+        .btn-cancel:hover { background: #d0d0d0; }
+
+        .btn-confirm {
+            background: linear-gradient(135deg, #ef5350, #e53935);
+            color: white;
+        }
+        .btn-confirm:hover {
+            box-shadow: 0 4px 15px rgba(229, 57, 53, 0.4);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1000px) {
+            .main-container {
+                flex-direction: column;
+                align-items: center;
+            }
+            .control-panel {
+                min-width: auto;
+                width: 100%;
+                max-width: 560px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .header h1 { font-size: 2rem; }
+            .header p { font-size: 1rem; }
+            .tree-area { transform: scale(0.75); transform-origin: top center; }
+            .action-btn { font-size: 1.2rem; padding: 14px 18px; }
+            .control-panel { padding: 20px; }
+        }
+
+        /* ===== DECORATIVE PARTICLES ===== */
+        .particle {
+            position: absolute;
+            pointer-events: none;
+            border-radius: 50%;
+            animation: floatUp 2s ease forwards;
+            z-index: 5;
+        }
+
+        @keyframes floatUp {
+            0% { opacity: 1; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-80px) scale(0.3); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>🌳 The Tree of My Impressions</h1>
+        <p>Click the button to add your leaf, flower, or fruit to the tree</p>
+    </div>
+
+    <div class="main-container">
+        <!-- TREE -->
+        <div class="tree-area" id="treeArea">
+            <div class="crown-container" id="crownContainer">
+                <div class="crown-texture"></div>
+                <div class="crown-texture"></div>
+                <div class="crown-texture"></div>
+            </div>
+            <div class="trunk"></div>
+            <div class="ground"></div>
+        </div>
+
+        <!-- CONTROL PANEL -->
+        <div class="control-panel">
+            <h2>How do you feel?</h2>
+            <div class="btn-group">
+                <button class="action-btn btn-leaf" onclick="addElement('leaf')">
+                    <span class="btn-icon">🍃</span>
+                    <span class="btn-text">I learned something new</span>
+                </button>
+                <button class="action-btn btn-flower" onclick="addElement('flower')">
+                    <span class="btn-icon">🌸</span>
+                    <span class="btn-text">I liked it</span>
+                </button>
+                <button class="action-btn btn-apple" onclick="addElement('apple')">
+                    <span class="btn-icon">🍎</span>
+                    <span class="btn-text">It was difficult for me</span>
+                </button>
+            </div>
+
+            <!-- STATISTICS -->
+            <div class="statistics">
+                <h3>📊 Tree Statistics</h3>
+                <div class="stat-row">
+                    <div class="stat-item" id="stat-leaf">
+                        <span class="stat-icon">🍃</span>
+                        <span class="stat-number" id="count-leaf">0</span>
+                        <span class="stat-label">Leaves</span>
+                    </div>
+                    <div class="stat-item" id="stat-flower">
+                        <span class="stat-icon">🌸</span>
+                        <span class="stat-number" id="count-flower">0</span>
+                        <span class="stat-label">Flowers</span>
+                    </div>
+                    <div class="stat-item" id="stat-apple">
+                        <span class="stat-icon">🍎</span>
+                        <span class="stat-number" id="count-apple">0</span>
+                        <span class="stat-label">Apples</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONFIRMATION MODAL -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-box">
+            <p>Remove this element from the tree? 🌿</p>
+            <div class="modal-buttons">
+                <button class="modal-btn btn-cancel" onclick="closeModal()">Cancel</button>
+                <button class="modal-btn btn-confirm" id="btnConfirmDelete">Remove</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const crownContainer = document.getElementById('crownContainer');
+        const CROWN_RADIUS = 260; // 520 / 2
+        const ELEMENT_PADDING = 45; // keep elements inside
+
+        const elementTypes = {
+            leaf:   { emoji: '🍃', color: '#66bb6a' },
+            flower: { emoji: '🌸', color: '#f48fb1' },
+            apple:  { emoji: '🍎', color: '#ffb74d' }
+        };
+
+        let counts = { leaf: 0, flower: 0, apple: 0 };
+        let pendingDeleteElement = null;
+        let elementIdCounter = 0;
+
+        function getRandomPositionInCircle(radius, padding) {
+            const maxR = radius - padding;
+            const angle = Math.random() * 2 * Math.PI;
+            const r = Math.sqrt(Math.random()) * maxR;
+            return {
+                x: r * Math.cos(angle) + radius,
+                y: r * Math.sin(angle) + radius
+            };
+        }
+
+        function addElement(type) {
+            const pos = getRandomPositionInCircle(CROWN_RADIUS, ELEMENT_PADDING);
+            const el = document.createElement('div');
+            const id = elementIdCounter++;
+
+            el.className = 'placed-element';
+            el.textContent = elementTypes[type].emoji;
+            el.dataset.type = type;
+            el.dataset.id = id;
+            el.style.left = (pos.x - 27) + 'px';
+            el.style.top = (pos.y - 27) + 'px';
+            el.style.transform = `rotate(${Math.random() * 60 - 30}deg)`;
+
+            el.addEventListener('click', function(e) {
+                e.stopPropagation();
+                openModal(el);
+            });
+
+            crownContainer.appendChild(el);
+
+            // Spawn decorative particles
+            spawnParticles(pos.x, pos.y, elementTypes[type].color);
+
+            // Update counter
+            counts[type]++;
+            updateCounter(type);
+        }
+
+        function spawnParticles(cx, cy, color) {
+            for (let i = 0; i < 5; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                const size = 6 + Math.random() * 8;
+                particle.style.width = size + 'px';
+                particle.style.height = size + 'px';
+                particle.style.background = color;
+                particle.style.left = (cx - 27 + (Math.random() - 0.5) * 40) + 'px';
+                particle.style.top = (cy - 27 + (Math.random() - 0.5) * 40) + 'px';
+                particle.style.animationDelay = (Math.random() * 0.3) + 's';
+                crownContainer.appendChild(particle);
+                setTimeout(() => particle.remove(), 2500);
+            }
+        }
+
+        function updateCounter(type) {
+            const counterEl = document.getElementById('count-' + type);
+            const statEl = document.getElementById('stat-' + type);
+            counterEl.textContent = counts[type];
+
+            statEl.classList.remove('bump');
+            void statEl.offsetWidth; // trigger reflow
+            statEl.classList.add('bump');
+        }
+
+        function openModal(element) {
+            pendingDeleteElement = element;
+            document.getElementById('modalOverlay').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('active');
+            pendingDeleteElement = null;
+        }
+
+        document.getElementById('btnConfirmDelete').addEventListener('click', function() {
+            if (pendingDeleteElement) {
+                const type = pendingDeleteElement.dataset.type;
+                pendingDeleteElement.classList.add('removing');
+
+                setTimeout(() => {
+                    pendingDeleteElement.remove();
+                    counts[type]--;
+                    updateCounter(type);
+                    pendingDeleteElement = null;
+                }, 400);
+            }
+            closeModal();
+        });
+
+        // Close modal on overlay click
+        document.getElementById('modalOverlay').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        // Close modal on Escape
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeModal();
+        });
+    </script>
+
+</body>
+</html>
